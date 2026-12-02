@@ -1,6 +1,6 @@
 # 拾帧 · Shizhen
 
-[English](README.en.md) · [下载 APK](../../releases/tag/v1.0.0) · [开源许可](THIRD_PARTY.md)
+[English](README.en.md) · [版本发布](https://github.com/JGGY521/Shizhen/releases) · [开源许可](THIRD_PARTY.md)
 
 拾帧是一款 Android 抖音下载工具。复制分享链接或从抖音直接分享至拾帧，即可解析视频、图文和动图。解析和下载均在手机上运行。
 
@@ -15,7 +15,9 @@
 
 ## 安装
 
-1. 打开 [v1.0.0 发布页](../../releases/tag/v1.0.0)，下载资产 `Shizhen-1.0.0.apk`。
+APK 暂未发布。
+
+1. 发布后，从 [版本发布页](https://github.com/JGGY521/Shizhen/releases) 下载 `Shizhen-1.0.0.apk`。
 2. 在 ARM64 Android 设备上打开 APK。如果系统提示，请为打开文件的浏览器或文件管理器允许「安装未知应用」。
 3. 安装后打开拾帧，粘贴抖音分享链接并点「解析链接」。
 
