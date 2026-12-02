@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Shizhen" parent="Theme.Shizhen.Base">
+        <item name="android:windowBackground">@color/shizhen_window</item>
+        <item name="android:windowSplashScreenBackground">@color/shizhen_window</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
+    </style>
+</resources>

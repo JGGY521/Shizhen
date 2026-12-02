@@ -1,74 +1,38 @@
-# 轻载 (QingZai)
+# 拾帧 · Shizhen
 
-- 抖音无水印下载 Android 客户端。纯原生实现，无需后端服务器，所有逻辑在设备端运行。
-- 粘贴分享链接到输入框
+[English](README.en.md) · [下载 APK](../../releases/tag/v1.0.0) · [开源许可](THIRD_PARTY.md)
+
+拾帧是一款 Android 抖音下载工具。复制分享链接或从抖音直接分享至拾帧，即可解析视频、图文和动图。解析和下载均在手机上运行。
+
+<img src="docs/screenshots/home.png" alt="浅色模式解析首页" width="220"> <img src="docs/screenshots/downloads.png" alt="下载管理和完成记录" width="220"> <img src="docs/screenshots/settings.png" alt="深色模式设置与关于" width="220">
 
 ## 功能
 
-- **视频下载** — 解析抖音分享链接，提取无水印视频，流式下载到系统相册
-- **图文下载** — 解析图文帖子，逐张保存图片到相册（不压缩）
-- **动图下载** — 识别动图类型，自动合并背景音乐
-- **下载队列** — 后台下载，实时进度显示
-- **下载记录** — 持久化存储下载历史，应用重启后可查看
-- **历史记录** — 保存解析历史，点击可快速回填
-- **Share Intent** — 从抖音 App 直接分享链接到本应用
+- 下载视频，或选中图文中的图片逐张保存。
+- 识别可用的动图视频并合并原帖音乐。
+- 在下载管理中查看后台任务的进度与记录，从解析历史重新打开结果。
+- 跟随 Android 的浅色和深色模式。
 
-## 技术栈
+## 安装
 
-| 模块 | 技术 |
-|------|------|
-| 语言 | Kotlin |
-| UI | Jetpack Compose + Material 3 |
-| 架构 | MVVM (ViewModel + Repository + UseCase) |
-| 依赖注入 | Hilt |
-| 网络 | OkHttp |
-| 图片加载 | Coil |
-| 视频播放 | Media3 ExoPlayer |
-| 音视频合并 | FFmpegKit |
-| 数据库 | Room |
-| 后台任务 | WorkManager |
-| 文件存储 | MediaStore (Android 10+) |
+1. 打开 [v1.0.0 发布页](../../releases/tag/v1.0.0)，下载资产 `Shizhen-1.0.0.apk`。
+2. 在 ARM64 Android 设备上打开 APK。如果系统提示，请为打开文件的浏览器或文件管理器允许「安装未知应用」。
+3. 安装后打开拾帧，粘贴抖音分享链接并点「解析链接」。
 
-## 系统要求
+最低安装版本为 Android 8.0。建议用 Android 10 及以上，视频存储沿用上游的 MediaStore 下载集合。图片可在相册中查看，视频也可在系统「下载」中找到。包名为 `io.github.shizhen.downloader`，可与 QingZai 同时安装。用于本地验收的签名包位于 `dist/Shizhen-1.0.0.apk`。
 
-- Android 8.0 (API 26) 及以上
+## 从源码构建
 
-## 构建
+安装 JDK 17 或 21 和 Android SDK Platform 35。克隆 `Shizhen` 后，用 Android Studio 打开项目，或在仓库根目录设置 `ANDROID_HOME` 后运行：
 
-```bash
-# 使用 Android Studio 自带的 JDK
-export JAVA_HOME="/path/to/Android Studio/jbr"
-
-# 编译
+```sh
 ./gradlew :app:assembleDebug
-
-# 安装到设备
-./gradlew :app:installDebug
 ```
 
-## 项目结构
+Windows 使用 `.\gradlew.bat :app:assembleDebug`。APK 位于 `app/build/outputs/apk/debug/`。构建未签名 APK 使用 `:app:assembleRelease`。发行构建使用维护者自己的密钥签名。
 
-```
-app/src/main/java/com/douyin/downloader/
-├── App.kt                          # Application (Hilt 入口)
-├── MainActivity.kt                 # 单 Activity，处理 Share Intent
-├── data/
-│   ├── local/                      # Room 数据库
-│   ├── model/                      # ContentInfo 数据模型
-│   ├── remote/                     # 网络请求与 HTML 解析
-│   └── repository/                 # 数据仓库
-├── di/                             # Hilt 依赖注入模块
-├── domain/usecase/                 # 业务用例
-├── ui/
-│   ├── downloads/                  # 下载中心页面
-│   ├── history/                    # 历史记录页面
-│   ├── home/                       # 解析主页面
-│   ├── navigation/                 # 底部导航框架
-│   ├── components/                 # 通用组件
-│   └── theme/                      # Material 3 主题
-└── worker/                         # WorkManager 后台任务
-```
+## 致谢与许可
 
-## 许可证
+拾帧基于 [QingZai v1.2.0](https://github.com/Yukioooooo0/QingZai/releases/tag/v1.2.0)，沿用 Kotlin、Jetpack Compose 和原项目的解析与下载流程。原作者 Yuki 的版权声明及 MIT 全文见 [LICENSE](LICENSE)。
 
-MIT License
+发布 APK 包含以 GPL 配置构建的 FFmpegKit。应用源码许可、APK 分发许可与对应源码入口见 [THIRD_PARTY.md](THIRD_PARTY.md)。

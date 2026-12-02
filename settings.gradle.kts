@@ -13,5 +13,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "DouyinDownloader"
+rootProject.name = "Shizhen"
 include(":app")

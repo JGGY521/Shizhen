@@ -45,3 +45,10 @@ Desktop.ini
 
 # BUG
 BUG.txt
+# Signing material and build output
+*.jks
+*.keystore
+*.p12
+*.idsig
+keystore.properties
+*.log

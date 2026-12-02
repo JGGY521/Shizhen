@@ -1,495 +1,243 @@
 package com.douyin.downloader.ui.home
 
+import android.content.ClipboardManager
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
+import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.PlayArrow
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
+import com.douyin.downloader.R
 import com.douyin.downloader.data.model.ContentInfo
 
 @Composable
-fun HomeScreen(
-    sharedUrl: String? = null,
-    viewModel: HomeViewModel,
-    onNavigateToDownloads: () -> Unit = {},
-) {
-    val state by viewModel.uiState.collectAsState()
-    val snackbarHostState = remember { SnackbarHostState() }
+fun HomeScreen(viewModel: HomeViewModel, onNavigateToDownloads: () -> Unit) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val focusManager = LocalFocusManager.current
+    val info = state.contentInfo
 
-    LaunchedEffect(sharedUrl) {
-        if (!sharedUrl.isNullOrEmpty()) {
-            viewModel.onPaste(sharedUrl)
+    fun parse() {
+        if (state.inputUrl.isNotBlank() && !state.isLoading) {
+            focusManager.clearFocus()
+            viewModel.onParse()
         }
     }
 
-    LaunchedEffect(state.error) {
-        state.error?.let {
-            snackbarHostState.showSnackbar(it)
-            viewModel.clearError()
-        }
-    }
-
-    Scaffold(
-        snackbarHost = { SnackbarHost(snackbarHostState) },
-        floatingActionButton = {
-            val images = getImagesFromContent(state.contentInfo)
-            if (images.isNotEmpty() && state.selectedImages.isNotEmpty()) {
-                ExtendedFloatingActionButton(
-                    onClick = {
-                        viewModel.onDownloadSelectedImages()
-                        onNavigateToDownloads()
-                    },
-                    icon = { Icon(Icons.Default.Add, contentDescription = null) },
-                    text = { Text("下载所选 (${state.selectedImages.size})") },
-                )
-            }
-        },
-    ) { padding ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(bottom = padding.calculateBottomPadding()),
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(horizontal = 20.dp, vertical = 16.dp),
-            ) {
-                // Title
-                Text(
-                    text = "轻载",
-                    style = MaterialTheme.typography.headlineMedium,
-                )
-                Spacer(modifier = Modifier.height(20.dp))
-
-                // Input
+    LazyVerticalGrid(
+        columns = GridCells.Fixed(2),
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(start = 24.dp, end = 24.dp, bottom = 28.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        item(span = { GridItemSpan(maxLineSpan) }) {
+            Column {
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    Modifier.fillMaxWidth().heightIn(min = 72.dp),
                     verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    OutlinedTextField(
-                        value = state.inputUrl,
-                        onValueChange = viewModel::onUrlChanged,
-                        modifier = Modifier.weight(1f),
-                        placeholder = { Text("粘贴视频或图片链接...") },
-                        leadingIcon = {
-                            Icon(
-                                imageVector = Icons.Default.Search,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        },
-                        trailingIcon = {
-                            if (state.inputUrl.isNotEmpty()) {
-                                IconButton(onClick = { viewModel.onUrlChanged("") }) {
-                                    Icon(
-                                        imageVector = Icons.Default.Close,
-                                        contentDescription = "清除",
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                }
+                    Image(painterResource(R.drawable.shizhen_mark), null, Modifier.size(32.dp))
+                    Text("拾帧", style = MaterialTheme.typography.titleMedium)
+                    Spacer(Modifier.weight(1f))
+                    Text("SHIZHEN", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                HorizontalDivider()
+            }
+        }
+
+        item(span = { GridItemSpan(maxLineSpan) }) {
+            Column(Modifier.padding(top = if (info == null) 32.dp else 10.dp, bottom = 10.dp)) {
+                if (info == null) {
+                    Text("解析抖音链接", style = MaterialTheme.typography.displaySmall)
+                    Text("保存视频、图文和动图到相册。", modifier = Modifier.padding(top = 6.dp, bottom = 28.dp),
+                        style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text("分享链接", modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
+                    TextButton(
+                        enabled = !state.isLoading,
+                        onClick = {
+                            val clipboard = context.getSystemService(ClipboardManager::class.java)
+                            val clip = clipboard.primaryClip
+                            if (clip != null && clip.itemCount > 0) {
+                                val text = clip.getItemAt(0).coerceToText(context)?.toString().orEmpty()
+                                if (text.isNotBlank()) viewModel.onUrlChanged(text)
                             }
                         },
-                        singleLine = true,
-                        shape = RoundedCornerShape(16.dp),
-                    )
-                    Button(
-                        onClick = viewModel::onParse,
-                        enabled = !state.isLoading,
-                        shape = RoundedCornerShape(16.dp),
-                    ) {
-                        Text("解析")
-                    }
+                    ) { Text("粘贴") }
                 }
-
-                Spacer(modifier = Modifier.height(20.dp))
-
-                // Content area: empty / loading / result
-                when {
-                    state.isLoading -> {
-                        LoadingState()
-                    }
-                    state.contentInfo != null -> {
-                        ResultContent(
-                            info = state.contentInfo!!,
-                            selectedImages = state.selectedImages,
-                            onImageToggled = viewModel::onImageToggled,
-                            onSelectAll = viewModel::onSelectAll,
-                            onDownloadVideo = {
-                                viewModel.onDownloadVideo()
-                                onNavigateToDownloads()
-                            },
-                            onDownloadCurrentImage = {
-                                viewModel.onDownloadCurrentImage()
-                                onNavigateToDownloads()
-                            },
-                            onMergeAnimatedVideo = {
-                                viewModel.onMergeAnimatedVideo()
-                                onNavigateToDownloads()
-                            },
-                        )
-                    }
-                    else -> {
-                        EmptyState()
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun EmptyState() {
-    Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center,
-    ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Icon(
-                imageVector = Icons.Default.Add,
-                contentDescription = null,
-                modifier = Modifier.size(72.dp),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
-            )
-            Spacer(modifier = Modifier.height(12.dp))
-            Text(
-                text = "输入链接以获取媒体内容",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    }
-}
-
-@Composable
-private fun LoadingState() {
-    Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center,
-    ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            CircularProgressIndicator()
-            Spacer(modifier = Modifier.height(16.dp))
-            Text(
-                text = "正在解析链接，请稍候...",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    }
-}
-
-@Composable
-private fun ResultContent(
-    info: ContentInfo,
-    selectedImages: Set<Int>,
-    onImageToggled: (Int) -> Unit,
-    onSelectAll: () -> Unit,
-    onDownloadVideo: () -> Unit,
-    onDownloadCurrentImage: () -> Unit,
-    onMergeAnimatedVideo: () -> Unit,
-) {
-    when (info) {
-        is ContentInfo.Video -> {
-            VideoResult(info, onDownloadVideo)
-        }
-        is ContentInfo.ImageGallery -> {
-            ImageGridResult(
-                info = info,
-                images = info.images,
-                selectedImages = selectedImages,
-                onImageToggled = onImageToggled,
-                onSelectAll = onSelectAll,
-            )
-        }
-        is ContentInfo.Animated -> {
-            if (info.videoUrl.isNotEmpty()) {
-                AnimatedVideoResult(info, onMergeAnimatedVideo)
-            } else {
-                ImageGridResult(
-                    info = info,
-                    images = info.images,
-                    selectedImages = selectedImages,
-                    onImageToggled = onImageToggled,
-                    onSelectAll = onSelectAll,
+                OutlinedTextField(
+                    value = state.inputUrl,
+                    onValueChange = viewModel::onUrlChanged,
+                    modifier = Modifier.fillMaxWidth(),
+                    placeholder = { Text("输入链接或粘贴分享文案") },
+                    trailingIcon = if (state.inputUrl.isEmpty()) null else {
+                        { IconButton(onClick = { viewModel.onUrlChanged("") }) {
+                            Icon(Icons.Outlined.Close, contentDescription = "清除链接")
+                        } }
+                    },
+                    enabled = !state.isLoading,
+                    isError = state.error != null,
+                    minLines = 2,
+                    maxLines = 3,
+                    shape = MaterialTheme.shapes.medium,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(onDone = { parse() }),
                 )
+                Button(
+                    onClick = { parse() },
+                    enabled = state.inputUrl.isNotBlank() && !state.isLoading,
+                    modifier = Modifier.fillMaxWidth().padding(top = 12.dp).heightIn(min = 48.dp),
+                    shape = MaterialTheme.shapes.medium,
+                ) { Text(if (state.isLoading) "正在解析" else "解析链接") }
+                AnimatedVisibility(state.isLoading, enter = fadeIn(), exit = fadeOut()) {
+                    LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 12.dp))
+                }
+                state.error?.let {
+                    Text(it, modifier = Modifier.padding(top = 12.dp),
+                        color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+        }
+
+        when (info) {
+            is ContentInfo.Video -> item(span = { GridItemSpan(maxLineSpan) }) {
+                VideoResult(info, "视频", "下载视频") {
+                    viewModel.onDownloadVideo()
+                    onNavigateToDownloads()
+                }
+            }
+            is ContentInfo.Animated -> if (info.videoUrl.isNotEmpty()) {
+                item(span = { GridItemSpan(maxLineSpan) }) {
+                    VideoResult(info, "动图", "下载视频（含音乐）") {
+                        viewModel.onMergeAnimatedVideo()
+                        onNavigateToDownloads()
+                    }
+                }
+            }
+            else -> Unit
+        }
+
+        val images = when (info) {
+            is ContentInfo.ImageGallery -> info.images
+            is ContentInfo.Animated -> info.images
+            else -> emptyList()
+        }
+        if (info != null && images.isNotEmpty()) {
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                Column {
+                    if (info is ContentInfo.Animated && info.videoUrl.isNotEmpty()) {
+                        Text("关联图片 · ${images.size} 张", style = MaterialTheme.typography.titleMedium)
+                    } else {
+                        ResultDetails(info, "图文 · ${images.size} 张")
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(
+                            onClick = {
+                                viewModel.onDownloadSelectedImages()
+                                onNavigateToDownloads()
+                            },
+                            modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                            shape = MaterialTheme.shapes.medium,
+                            enabled = state.selectedImages.isNotEmpty(),
+                        ) { Text("下载所选 (${state.selectedImages.size})") }
+                        TextButton(onClick = viewModel::onSelectAll) {
+                            Text(if (state.selectedImages.size == images.size) "取消全选" else "全选")
+                        }
+                    }
+                }
+            }
+            itemsIndexed(images) { index, url ->
+                ImageTile(url, index, index in state.selectedImages) { viewModel.onImageToggled(index) }
             }
         }
     }
 }
 
 @Composable
-private fun VideoResult(info: ContentInfo.Video, onDownload: () -> Unit) {
-    Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
-        CoverImage(cover = info.cover, modifier = Modifier.fillMaxWidth())
-        Spacer(modifier = Modifier.height(12.dp))
-        if (info.author.isNotEmpty()) {
-            Text(
-                text = "@${info.author}",
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.primary,
-            )
-        }
-        Text(
-            text = info.title.ifEmpty { "无标题" },
-            style = MaterialTheme.typography.bodyMedium,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-        )
-        Spacer(modifier = Modifier.height(12.dp))
-        Button(onClick = onDownload, modifier = Modifier.fillMaxWidth()) {
-            Text("下载视频")
-        }
+private fun ResultDetails(info: ContentInfo, type: String) {
+    HorizontalDivider(Modifier.padding(bottom = 16.dp))
+    Text("解析结果 · $type", style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Text(info.title.ifBlank { "无标题" }, modifier = Modifier.padding(top = 5.dp),
+        style = MaterialTheme.typography.titleMedium, maxLines = 3, overflow = TextOverflow.Ellipsis)
+    if (info.author.isNotBlank()) {
+        Text("@${info.author}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
+    Spacer(Modifier.height(12.dp))
 }
 
 @Composable
-private fun AnimatedVideoResult(info: ContentInfo.Animated, onDownload: () -> Unit) {
-    Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
-        CoverImage(cover = info.cover, modifier = Modifier.fillMaxWidth())
-        Spacer(modifier = Modifier.height(12.dp))
-        if (info.author.isNotEmpty()) {
-            Text(
-                text = "@${info.author}",
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.primary,
-            )
-        }
-        Text(
-            text = info.title.ifEmpty { "无标题" },
-            style = MaterialTheme.typography.bodyMedium,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-        )
-        Spacer(modifier = Modifier.height(12.dp))
-        Button(onClick = onDownload, modifier = Modifier.fillMaxWidth()) {
-            Text("下载视频（含音乐）")
-        }
-    }
-}
-
-@Composable
-private fun CoverImage(cover: String, modifier: Modifier = Modifier) {
-    if (cover.isNotEmpty()) {
-        AsyncImage(
-            model = cover,
-            contentDescription = null,
-            modifier = modifier.clip(RoundedCornerShape(16.dp)),
-            contentScale = ContentScale.Fit,
-        )
-    } else {
+private fun VideoResult(info: ContentInfo, type: String, button: String, onDownload: () -> Unit) {
+    Column {
+        ResultDetails(info, type)
+        Button(
+            onClick = onDownload,
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+            shape = MaterialTheme.shapes.medium,
+        ) { Text(button) }
         Box(
-            modifier = modifier
-                .clip(RoundedCornerShape(16.dp))
-                .background(MaterialTheme.colorScheme.surfaceContainerHighest),
+            Modifier.padding(top = 12.dp).fillMaxWidth().height(225.dp)
+                .clip(MaterialTheme.shapes.medium).background(MaterialTheme.colorScheme.surfaceContainer),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(
-                imageVector = Icons.Default.PlayArrow,
-                contentDescription = null,
-                modifier = Modifier.size(64.dp),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    }
-}
-
-@Composable
-private fun ImageGridResult(
-    info: ContentInfo,
-    images: List<String>,
-    selectedImages: Set<Int>,
-    onImageToggled: (Int) -> Unit,
-    onSelectAll: () -> Unit,
-) {
-    Column {
-        // Header
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = "解析结果",
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Text(
-                text = if (selectedImages.size == images.size) "取消全选" else "全选",
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.clickable { onSelectAll() },
-            )
-        }
-        Spacer(modifier = Modifier.height(8.dp))
-
-        // Author + title
-        if (info.author.isNotEmpty()) {
-            Text(
-                text = "@${info.author}",
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.primary,
-            )
-        }
-        if (info.title.isNotEmpty()) {
-            Text(
-                text = info.title,
-                style = MaterialTheme.typography.bodyMedium,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-        }
-
-        // Grid
-        Box(modifier = Modifier.weight(1f)) {
-            LazyVerticalGrid(
-                columns = GridCells.Fixed(2),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-                contentPadding = PaddingValues(bottom = 16.dp),
-            ) {
-                itemsIndexed(images) { index, imageUrl ->
-                    MediaGridCard(
-                        imageUrl = imageUrl,
-                        isSelected = index in selectedImages,
-                        onClick = { onImageToggled(index) },
-                        isVideo = false,
-                    )
-                }
+            if (info.cover.isBlank()) {
+                Icon(Icons.Outlined.PlayArrow, contentDescription = null, modifier = Modifier.size(32.dp))
+            } else {
+                AsyncImage(info.cover, "视频封面", Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
             }
         }
     }
 }
 
 @Composable
-private fun MediaGridCard(
-    imageUrl: String,
-    isSelected: Boolean,
-    onClick: () -> Unit,
-    isVideo: Boolean,
-) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .aspectRatio(0.75f)
-            .clickable { onClick() },
-        shape = RoundedCornerShape(16.dp),
+private fun ImageTile(url: String, index: Int, selected: Boolean, onClick: () -> Unit) {
+    Box(
+        Modifier.fillMaxWidth().aspectRatio(1f).clip(MaterialTheme.shapes.small)
+            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .toggleable(value = selected, role = Role.Checkbox, onValueChange = { onClick() }),
     ) {
-        Box {
-            AsyncImage(
-                model = imageUrl,
-                contentDescription = null,
-                modifier = Modifier.fillMaxSize(),
-                contentScale = ContentScale.Crop,
-            )
-
-            // Video play overlay
-            if (isVideo) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(Color.Black.copy(alpha = 0.2f)),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.PlayArrow,
-                        contentDescription = null,
-                        tint = Color.White,
-                        modifier = Modifier.size(48.dp),
-                    )
-                }
-            }
-
-            // Checkbox
-            Box(
-                modifier = Modifier
-                    .padding(8.dp)
-                    .size(28.dp)
-                    .align(Alignment.TopEnd)
-                    .clip(CircleShape)
-                    .background(
-                        if (isSelected) MaterialTheme.colorScheme.primary
-                        else Color.Black.copy(alpha = 0.3f),
-                    )
-                    .then(
-                        if (!isSelected) Modifier.border(2.dp, Color.White, CircleShape)
-                        else Modifier,
-                    ),
-                contentAlignment = Alignment.Center,
-            ) {
-                if (isSelected) {
-                    Icon(
-                        imageVector = Icons.Default.Check,
-                        contentDescription = null,
-                        tint = Color.White,
-                        modifier = Modifier.size(18.dp),
-                    )
-                }
+        AsyncImage(url, "第 ${index + 1} 张图片", Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+        Box(
+            Modifier.align(Alignment.TopEnd).padding(7.dp).size(26.dp).clip(MaterialTheme.shapes.extraSmall)
+                .background(if (selected) Color.White else Color(0xDD161616)),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (selected) {
+                Icon(Icons.Outlined.Check, contentDescription = null, modifier = Modifier.size(17.dp), tint = Color.Black)
+            } else {
+                Text("${index + 1}", color = Color.White, style = MaterialTheme.typography.labelSmall)
             }
         }
     }
-}
-
-private fun getImagesFromContent(info: ContentInfo?): List<String> = when (info) {
-    is ContentInfo.ImageGallery -> info.images
-    is ContentInfo.Animated -> info.images
-    else -> emptyList()
 }

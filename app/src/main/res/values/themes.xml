@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.DouyinDownloader" parent="android:Theme.Material.NoActionBar" />
+    <style name="Theme.Shizhen.Base" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@drawable/shizhen_splash</item>
+    </style>
+    <style name="Theme.Shizhen" parent="Theme.Shizhen.Base" />
 </resources>

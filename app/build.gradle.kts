@@ -11,22 +11,20 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.douyin.downloader"
+        applicationId = "io.github.shizhen.downloader"
         minSdk = 26
         targetSdk = 35
-        versionCode = 6
+        versionCode = 1
         ndk {
             abiFilters += listOf("arm64-v8a")
         }
-        versionName = "1.2.0"
+        versionName = "1.0.0"
     }
 
     buildTypes {
         release {
             // 关闭混淆，避免第三方库反射类被裁掉导致运行时崩溃
             isMinifyEnabled = false
-            // 使用 debug 签名，便于侧载安装（个人分发用）
-            signingConfig = signingConfigs.getByName("debug")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -45,6 +43,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 
     packaging {
