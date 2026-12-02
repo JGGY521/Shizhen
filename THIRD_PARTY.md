@@ -18,7 +18,7 @@ The Shizhen application source remains available under MIT. The combined APK is 
 
 ## 发布状态
 
-本地 `dist/Shizhen-1.0.0-source-review.zip` 保存已取得的构建树、依赖源码、许可证、校验值及尚待确认的项目。该附件供核验。公开上传 APK 前，须确认签名包中的原生二进制能由对应源码和构建配置产生，同时补齐清单中仍未对应到源码的已打包组件。应用源码 ZIP 和 GitHub 自动生成的源码 ZIP 都只包含本仓库。
+[v1.0.0 发布页](https://github.com/JGGY521/Shizhen/releases/tag/v1.0.0) 同时提供签名 APK 和对应源码的 7 个 ZIP 分卷。合并及校验方法见发布说明。源码包包含应用源码、FFmpegKit 标签的 Android 构建文件、依赖源码和许可证，并记录从实际 AAR 提取的配置。上游当年的原始构建日志未取得。
 
 实际 FFmpeg 配置还启用了 OpenH264。Cisco 的专利许可覆盖其自行分发的模块，本 APK 中的嵌入式构建需要按发布地区单独核对。参见 [Cisco OpenH264 FAQ](https://www.openh264.org/faq.html) 和 [FFmpeg 法律说明](https://ffmpeg.org/legal.html)。
 

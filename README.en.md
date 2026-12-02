@@ -1,6 +1,6 @@
 # Shizhen · 拾帧
 
-[简体中文](README.md) · [Releases](https://github.com/JGGY521/Shizhen/releases) · [Licensing](THIRD_PARTY.md)
+[简体中文](README.md) · [Download APK](https://github.com/JGGY521/Shizhen/releases/download/v1.0.0/Shizhen-1.0.0.apk) · [Licensing](THIRD_PARTY.md)
 
 Shizhen is a Douyin downloader for Android. Paste a Douyin share link or share a post directly to Shizhen. Parsing and downloads run on the device.
 
@@ -15,9 +15,7 @@ Shizhen is a Douyin downloader for Android. Paste a Douyin share link or share a
 
 ## Install
 
-The APK has not been published yet.
-
-1. Once published, download `Shizhen-1.0.0.apk` from the [Releases page](https://github.com/JGGY521/Shizhen/releases).
+1. Download `Shizhen-1.0.0.apk` from the [v1.0.0 release](https://github.com/JGGY521/Shizhen/releases/tag/v1.0.0).
 2. Open the APK on an ARM64 Android device. If prompted, allow your browser or file manager to install unknown apps.
 3. Open Shizhen, paste a Douyin share link, and tap the parse button.
 
