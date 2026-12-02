@@ -19,7 +19,7 @@
 2. 在 ARM64 Android 设备上打开 APK。如果系统提示，请为打开文件的浏览器或文件管理器允许「安装未知应用」。
 3. 安装后打开拾帧，粘贴抖音分享链接并点「解析链接」。
 
-最低安装版本为 Android 8.0。建议用 Android 10 及以上，视频存储沿用上游的 MediaStore 下载集合。图片可在相册中查看，视频也可在系统「下载」中找到。包名为 `io.github.shizhen.downloader`，可与 QingZai 同时安装。用于本地验收的签名包位于 `dist/Shizhen-1.0.0.apk`。
+最低安装版本为 Android 8.0。建议用 Android 10 及以上，视频存储沿用上游的 MediaStore 下载集合。图片可在相册中查看，视频也可在系统「下载」中找到。包名为 `io.github.shizhen.downloader`，可与 QingZai 同时安装。可用 SHA-256 校验文件核对下载完整性。Windows 运行 `Get-FileHash .\Shizhen-1.0.0.apk -Algorithm SHA256`。
 
 ## 从源码构建
 
@@ -36,3 +36,5 @@ Windows 使用 `.\gradlew.bat :app:assembleDebug`。APK 位于 `app/build/output
 拾帧基于 [QingZai v1.2.0](https://github.com/Yukioooooo0/QingZai/releases/tag/v1.2.0)，沿用 Kotlin、Jetpack Compose 和原项目的解析与下载流程。原作者 Yuki 的版权声明及 MIT 全文见 [LICENSE](LICENSE)。
 
 发布 APK 包含以 GPL 配置构建的 FFmpegKit。应用源码许可、APK 分发许可与对应源码入口见 [THIRD_PARTY.md](THIRD_PARTY.md)。
+
+维护者可查看 [手动发布说明](docs/RELEASING.md)。
